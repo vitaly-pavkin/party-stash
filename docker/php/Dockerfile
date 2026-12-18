@@ -48,6 +48,7 @@ COPY . .
 # бутстрап Laravel с APP_KEY. В build-стадии нет .env, поэтому создаём временный
 # из примера и генерируем ключ; в финальный образ .env не копируется.
 RUN cp .env.example .env \
+    && mkdir -p storage/framework/views storage/framework/cache/data storage/framework/sessions storage/logs bootstrap/cache \
     && composer dump-autoload --optimize --no-dev --no-interaction \
     && php artisan key:generate --force \
     && npm ci \
