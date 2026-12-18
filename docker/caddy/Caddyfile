@@ -1,0 +1,8 @@
+# Caddy терминирует TLS и проксирует на внутренний nginx.
+# Сертификат выпускается автоматически (Let's Encrypt / ZeroSSL) для домена ниже.
+# Домен задаётся через переменную окружения CADDY_DOMAIN (см. compose.prod.yaml).
+
+{$CADDY_DOMAIN} {
+	encode zstd gzip
+	reverse_proxy nginx:80
+}
