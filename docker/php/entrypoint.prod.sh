@@ -43,10 +43,11 @@ run_as_www php artisan package:discover --ansi --no-interaction
 
 if [ "${1:-php-fpm}" = "php-fpm" ]; then
     run_as_www php artisan migrate --force --no-interaction
-    run_as_www php artisan storage:link || true
+    php artisan storage:link || true
     run_as_www php artisan config:cache
     run_as_www php artisan route:cache
     run_as_www php artisan view:cache
 fi
 
-exec run_as_www "$@"
+# `exec` не умеет запускать shell-функцию, поэтому вызываем setpriv напрямую.
+exec setpriv --reuid=www-data --regid=www-data --init-groups --inh-caps=-all "$@"
