@@ -44,9 +44,15 @@ COPY composer.json composer.lock package.json package-lock.json ./
 RUN composer install --no-dev --no-scripts --no-autoloader --no-interaction --prefer-dist
 
 COPY . .
-RUN composer dump-autoload --optimize --no-dev --no-interaction \
+# Wayfinder (vite plugin) во время сборки вызывает `php artisan`, которому нужен
+# бутстрап Laravel с APP_KEY. В build-стадии нет .env, поэтому создаём временный
+# из примера и генерируем ключ; в финальный образ .env не копируется.
+RUN cp .env.example .env \
+    && composer dump-autoload --optimize --no-dev --no-interaction \
+    && php artisan key:generate --force \
     && npm ci \
     && npm run build \
+    && rm -f .env \
     && rm -rf node_modules
 
 FROM php-base AS prod
