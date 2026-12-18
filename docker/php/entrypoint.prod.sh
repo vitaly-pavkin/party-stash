@@ -47,7 +47,12 @@ if [ "${1:-php-fpm}" = "php-fpm" ]; then
     run_as_www php artisan config:cache
     run_as_www php artisan route:cache
     run_as_www php artisan view:cache
+
+    # php-fpm стартует мастером под root и сам сбрасывает воркеры на www-data
+    # (user/group в www.conf). Под www-data мастер не может открыть
+    # error_log /proc/self/fd/2 → FPM initialization failed.
+    exec "$@"
 fi
 
-# `exec` не умеет запускать shell-функцию, поэтому вызываем setpriv напрямую.
+# Прочие команды (например, queue:work) запускаем под www-data.
 exec setpriv --reuid=www-data --regid=www-data --init-groups --inh-caps=-all "$@"
